@@ -1,22 +1,47 @@
 import { When, Then, DataTable } from '@cucumber/cucumber';
-import { expect, request } from '@playwright/test';
+import { expect, request, APIResponse } from '@playwright/test';
 import { CustomWorld } from '../support/world';
 
 const BASE = 'https://jsonplaceholder.typicode.com';
 
+// Retries once, and only when the network call itself fails or times out.
+// A wrong status code or wrong data is never retried.
+async function send(
+  method: 'get' | 'post',
+  path: string,
+  data?: Record<string, string>
+): Promise<{ response: APIResponse; body: any }> {
+  let lastError: unknown;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const api = await request.newContext({ baseURL: BASE });
+    try {
+      const response =
+        method === 'get'
+          ? await api.get(path, { timeout: 15000 })
+          : await api.post(path, { data, timeout: 15000 });
+      const body = await response.json().catch(() => null);
+      await api.dispose();
+      return { response, body };
+    } catch (error) {
+      lastError = error;
+      console.log(`API ${method.toUpperCase()} ${path}: network attempt ${attempt} failed`);
+      await api.dispose();
+    }
+  }
+  throw lastError;
+}
+
 When('I send a GET request to {string}', async function (this: CustomWorld, path: string) {
-  const api = await request.newContext({ baseURL: BASE });
-  this.apiResponse = await api.get(path);
-  this.apiBody = await this.apiResponse.json().catch(() => null);
-  await api.dispose();
+  const { response, body } = await send('get', path);
+  this.apiResponse = response;
+  this.apiBody = body;
 });
 
 When('I send a POST request to {string} with the body',
   async function (this: CustomWorld, path: string, table: DataTable) {
-    const api = await request.newContext({ baseURL: BASE });
-    this.apiResponse = await api.post(path, { data: table.rowsHash() });
-    this.apiBody = await this.apiResponse.json();
-    await api.dispose();
+    const { response, body } = await send('post', path, table.rowsHash());
+    this.apiResponse = response;
+    this.apiBody = body;
   });
 
 Then('the response status should be {int}',
