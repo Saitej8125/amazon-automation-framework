@@ -92,5 +92,9 @@ export class PracticePage {
   // ---- infinite scroll ----
   async openInfiniteScroll() { await this.go('/infinite_scroll'); }
   scrollBlocks(): Locator { return this.page.locator('.jscroll-added'); }
-  async scrollDown() { await this.page.mouse.wheel(0, 3000); }
+    async scrollDown() {
+    await this.page.mouse.wheel(0, -500);
+    await this.page.waitForTimeout(200); // let the upward scroll register
+    await this.page.mouse.wheel(0, 3000);
+  }
 }

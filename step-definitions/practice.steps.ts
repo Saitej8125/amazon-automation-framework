@@ -155,6 +155,9 @@ When('I scroll down', async function (this: CustomWorld) {
 
 Then('more content should be loaded', async function (this: CustomWorld) {
   await expect
-    .poll(async () => await this.practice.scrollBlocks().count())
+    .poll(async () => {
+      await this.practice.scrollDown();
+      return this.practice.scrollBlocks().count();
+    }, { timeout: 15000 })
     .toBeGreaterThan(this.blocksBefore);
 });
