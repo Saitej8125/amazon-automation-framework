@@ -1,4 +1,4 @@
-import { Page, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 
 export class FiltersPage {
   readonly page: Page;
@@ -21,26 +21,35 @@ export class FiltersPage {
     await this.page.waitForLoadState('domcontentloaded');
   }
 
-   // The real <select> is hidden, so use the visible dropdown like a user would
+     // The real <select> is hidden, so use the visible dropdown like a user would
   async sortBy(optionText: string) {
-    await this.page
+    const button = this.page
       .locator('.a-button-dropdown')
       .filter({ hasText: /Sort by/i })
-      .first()
-      .click();
-    await this.page
+      .first();
+    const option = this.page
       .locator('a.a-dropdown-link')
       .filter({ hasText: optionText })
-      .first()
-      .click();
+      .first();
+
+    // retry the click until the menu has really opened
+    await expect(async () => {
+      if (!(await option.isVisible())) await button.click();
+      await expect(option).toBeVisible({ timeout: 3000 });
+    }).toPass({ timeout: 20000 });
+
+    await option.click();
     await this.page.waitForURL(/[?&]s=/);
     await this.page.waitForLoadState('domcontentloaded');
   }
-
   async firstPrices(count: number): Promise<number[]> {
-    const texts = await this.organicResults
-      .locator('.a-price:not(.a-text-price) .a-offscreen')
-      .allTextContents();
+    const priceLocator = this.organicResults
+      .locator('.a-price:not(.a-text-price) .a-offscreen');
+
+    // allTextContents() does not wait, so wait for the first price
+    await priceLocator.first().waitFor({ state: 'attached', timeout: 15000 });
+
+    const texts = await priceLocator.allTextContents();
     return texts
       .map((t) => Number(t.replace(/[^0-9.]/g, '')))
       .filter((n) => n > 0)
