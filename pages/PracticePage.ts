@@ -97,4 +97,9 @@ export class PracticePage {
     await this.page.waitForTimeout(200); // let the upward scroll register
     await this.page.mouse.wheel(0, 3000);
   }
+
+  // ---- double click ----
+  async openButtons() { await this.page.goto('https://demoqa.com/buttons', { waitUntil: 'domcontentloaded' }); }
+  async doubleClickButton() { await this.page.locator('#doubleClickBtn').dblclick(); }
+  doubleClickMessage(): Locator { return this.page.locator('#doubleClickMessage'); }
 }

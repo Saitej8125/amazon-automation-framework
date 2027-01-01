@@ -161,3 +161,15 @@ Then('more content should be loaded', async function (this: CustomWorld) {
     }, { timeout: 15000 })
     .toBeGreaterThan(this.blocksBefore);
 });
+
+Given('I open the buttons practice page', async function (this: CustomWorld) {
+  await this.practice.openButtons();
+});
+
+When('I double click the button', async function (this: CustomWorld) {
+  await this.practice.doubleClickButton();
+});
+
+Then('the double click message should be shown', async function (this: CustomWorld) {
+  await expect(this.practice.doubleClickMessage()).toHaveText('You have done a double click');
+});

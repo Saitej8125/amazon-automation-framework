@@ -76,3 +76,9 @@ Feature: Practice site actions
     Given I open the infinite scroll practice page
     When I scroll down
     Then more content should be loaded
+
+  @mouse
+  Scenario: Double click shows a message
+    Given I open the buttons practice page
+    When I double click the button
+    Then the double click message should be shown
