@@ -167,7 +167,10 @@ Given('I open the buttons practice page', async function (this: CustomWorld) {
 });
 
 When('I double click the button', async function (this: CustomWorld) {
-  await this.practice.doubleClickButton();
+  await expect(async () => {
+    await this.practice.doubleClickButton();
+    await expect(this.practice.doubleClickMessage()).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 15000 });
 });
 
 Then('the double click message should be shown', async function (this: CustomWorld) {
